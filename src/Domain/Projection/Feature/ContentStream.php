@@ -6,8 +6,6 @@ namespace Neos\ContentGraph\PostgreSQLAdapter\Domain\Projection\Feature;
 
 use Doctrine\DBAL\Connection;
 use Neos\ContentGraph\PostgreSQLAdapter\ContentGraphTableNames;
-use Neos\ContentRepository\Core\Feature\ContentStreamClosing\Event\ContentStreamWasClosed;
-use Neos\ContentRepository\Core\Feature\ContentStreamClosing\Event\ContentStreamWasReopened;
 use Neos\ContentRepository\Core\Feature\ContentStreamCreation\Event\ContentStreamWasCreated;
 use Neos\ContentRepository\Core\Feature\ContentStreamRemoval\Event\ContentStreamWasRemoved;
 use Neos\ContentRepository\Core\SharedModel\Workspace\ContentStreamId;
@@ -22,11 +20,6 @@ trait ContentStream
 {
     // ### ----------- event dispatchers
 
-    private function whenContentStreamWasClosed(ContentStreamWasClosed $event): void
-    {
-        $this->closeContentStream($event->contentStreamId);
-    }
-
     private function whenContentStreamWasCreated(ContentStreamWasCreated $event): void
     {
         $this->createContentStream($event->contentStreamId);
@@ -35,11 +28,6 @@ trait ContentStream
     private function whenContentStreamWasRemoved(ContentStreamWasRemoved $event): void
     {
         $this->removeContentStream($event->contentStreamId);
-    }
-
-    private function whenContentStreamWasReopened(ContentStreamWasReopened $event): void
-    {
-        $this->reopenContentStream($event->contentStreamId);
     }
 
     // ### ----------- internal API
@@ -51,26 +39,7 @@ trait ContentStream
             'version' => 0,
             'sourcecontentstreamid' => $sourceContentStreamId?->value,
             'sourcecontentstreamversion' => $sourceVersion?->value,
-            'closed' => 0,
             'haschanges' => 0
-        ]);
-    }
-
-    private function closeContentStream(ContentStreamId $contentStreamId): void
-    {
-        $this->getDatabaseConnection()->update($this->getTableNames()->contentStream(), [
-            'closed' => 1,
-        ], [
-            'id' => $contentStreamId->value
-        ]);
-    }
-
-    private function reopenContentStream(ContentStreamId $contentStreamId): void
-    {
-        $this->getDatabaseConnection()->update($this->getTableNames()->contentStream(), [
-            'closed' => 0,
-        ], [
-            'id' => $contentStreamId->value
         ]);
     }
 
